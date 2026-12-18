@@ -19,6 +19,7 @@ body.in-sim .view { max-width: 1240px; padding-bottom: calc(var(--nav-h) + 120px
 
 /* 형님주·선물 요약 카드 */
 .sim-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+@media (min-width: 720px) { .sim-cards { grid-template-columns: repeat(auto-fit, minmax(190px, 280px)); gap: 10px; } }
 .scard { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; position: relative; }
 .scard.broken { border-color: #b9cdf3; background: #f3f7ff; }
 .scard.okc { border-color: #f1c0c0; background: #fff7f7; }
