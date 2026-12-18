@@ -20,6 +20,7 @@
       : '오늘 장 마감표입니다. 내일 볼 관심종목을 고르십시오. (기준은 ⓘ)']);
     const nameCell = (v, r) => h('label', { class: 'dy-pick' }, [
       h('input', { type: 'checkbox', checked: picked.has(r.name), onchange: (e) => {
+        if (gd && (!gd.cur || gd.cur.k !== 'pick')) { e.target.checked = picked.has(r.name); gd.wrong('먼저 위 설명을 읽고 [다음]을 누르십시오.'); return; }
         if (gd && e.target.checked && !passN.includes(r.name)) { e.target.checked = false; gd.wrong(r.name + ' — ' + (r.pct < 15 ? '등락률이 +15%에 못 미칩니다.' : '거래대금이 500억 원에 못 미칩니다.')); return; }
         if (e.target.checked) picked.add(r.name); else picked.delete(r.name); cnt.textContent = picked.size + '개 고름';
         if (gd && gd.cur && gd.cur.k === 'pick' && passN.every((n) => picked.has(n))) gd.next();
@@ -73,7 +74,12 @@
             const k = order[th].indexOf(x.name);
             return h('button', { type: 'button', class: 'chip dy-chip' + (k >= 0 ? ' on' : ''), 'aria-pressed': String(k >= 0), onclick: () => {
               if (list.length === 1) return;
-              if (gd2) { const want = (truth.find((t) => t.theme === th) || { list: [] }).list.map((y) => y.name); if (k >= 0 || want[order[th].length] !== x.name) { gd2.wrong(D.josa(x.name, '은', '는') + ' ' + (order[th].length + 1) + '등이 아닙니다. 상한가 시각 → 등락률 → 거래대금 순서로 보십시오.'); return; } }
+              if (gd2) {
+                if (!gd2.cur || gd2.cur.k !== 'rank-' + th) { gd2.wrong('먼저 위 설명을 읽고 [다음]을 누르십시오.'); return; }
+                if (order[th].length === list.length) { gd2.next(); return; }
+                const want = (truth.find((t) => t.theme === th) || { list: [] }).list.map((y) => y.name);
+                if (k >= 0 || want[order[th].length] !== x.name) { gd2.wrong(D.josa(x.name, '은', '는') + ' ' + (order[th].length + 1) + '등이 아닙니다. 상한가 시각 → 등락률 → 거래대금 순서로 보십시오.'); return; }
+              }
               if (k >= 0) order[th] = order[th].filter((n) => n !== x.name); else order[th].push(x.name);
               draw();
               if (gd2 && gd2.cur && gd2.cur.k === 'rank-' + th && order[th].length === list.length) gd2.next();
