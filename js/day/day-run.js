@@ -28,11 +28,11 @@
 
   // 장세(MT.marketGuide 순서)마다 장중 판 후보(모두 5개 이상) · 함정 · 종가 베팅 상황
   D.POOL = [
-    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['rebreak'], ['leader'], ['leader', '2등주역전상한가']], trap: ['속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락'] },
-    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['pair', '횡보'], ['pair', '디커플링'], ['strike'], ['sangtta', '오전10시이후늦은상따']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄'] },
-    { main: [['pair'], ['breakout'], ['pair-vi'], ['strike'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['잡주VI', '속보추격'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시'] },
-    { main: [['openbet'], ['openbet', '갭과열투매'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
-    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격'], close: ['동시호가폭탄', '미선물급락'] },
+    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['leader'], ['leader', '2등주역전상한가']], trap: ['속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배'] },
+    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['pair', '횡보'], ['pair', '디커플링'], ['strike'], ['strike', '15시10분선제청산'], ['sangtta', '오전10시이후늦은상따']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄', '17시NXT돌파종배'] },
+    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['pair-vi'], ['strike'], ['strike', '15시10분선제청산'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['잡주VI', '속보추격'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산'] },
+    { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
+    { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹'], close: ['동시호가폭탄', '미선물급락', '밤사이거시반전08시청산'] },
     { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보']], trap: ['잡주VI', '속보추격'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베'] },
   ];
   // 장세마다 맞는 비중 (장세별 7대 매매법 비중 칸). windWarn이면 한 단계 축소도 정답 인정
@@ -109,7 +109,7 @@
     const day = D.plan(seed, lv, [], { ri: ri, seen: seen });
     let cand = [];
     D.POOL.forEach((P) => P.main.filter(ofTech).forEach((p) => { (p[1] ? [p[1]] : MT.scenarioById(p[0]).variants.filter((v) => D.techOf(p[0], v) === tech)).forEach((v) => cand.push([p[0], v])); }));
-    if (tech === 'none') ['속보추격', '잡주VI', '복수재진입', '점심휩쏘', '윗꼬리돌파유혹', '수익뒤뇌동', 'FOMO급등추격'].forEach((v) => cand.push(['tempt', v]));
+    if (tech === 'none') ['속보추격', '잡주VI', '복수재진입', '점심휩쏘', '윗꼬리돌파유혹', '수익뒤뇌동', 'FOMO급등추격', '방향성혼합보험유혹'].forEach((v) => cand.push(['tempt', v]));
     cand = [...new Map(cand.map((c) => [c.join(':'), c])).values()];
     const un = cand.filter((c) => !(seen || {})[c.join(':')]), rest = cand.filter((c) => (seen || {})[c.join(':')]);
     const order = shuf(r, un).concat(shuf(r, rest));
@@ -220,7 +220,14 @@
 
   // ---------- 저장: 'day-run' (하루 요약만, 최근 30일) + 'day-draft' (이어하기 임시 저장) ----------
   const KEY = 'day-run', DRAFT = 'day-draft';
-  D.REFLECT_TAGS = ['#원칙준수', '#예측매수', '#늦은손절', '#뇌동추격', '#비중과다'];
+  D.REFLECT_TAGS = ['#원칙준수', '#관점혼합(돌파→물림스윙)', '#비중원칙붕괴', '#예측매수', '#늦은손절', '#뇌동추격'];
+  D.CHECK10 = [
+    '① 남에게 3줄 논리로 설명할 수 있는가?',
+    '② 호가 유동성: 1회 베팅 ≤ 매수 1~5호가 합계 × 30~50%인가?',
+    '③ 비율(%) 주문이 아닌 고정 금액 주문인가?',
+    '④ 진입 전 객관적 손절가(−1~−2%)와 익절가를 정했는가?',
+    '⑤ 지금 시간이 09:00~09:03 / 11:30~13:00 금지 구간이 아닌가?',
+  ];
   D.load = () => Object.assign({ level: 1, rec: 1, days: [], tech: {}, codex: {}, reflect: {} }, MT.store.get(KEY, {}));
   D.save = (g) => MT.store.set(KEY, g);
   D.loadDraft = () => MT.store.get(DRAFT, null);
@@ -260,5 +267,5 @@
     if (tried.length && T[tried[0]].ok / T[tried[0]].n < 0.9) return tried[0];
     return list.slice().sort((a, b) => ((T[a] || {}).n || 0) - ((T[b] || {}).n || 0))[0];
   };
-  D.newState = (day) => ({ day: day, closeMk: null, db: null, mine: null, market: null, results: [], close: null, violations: [], losses: 0, stopped: false, won: 0, hints: 0 });
+  D.newState = (day) => ({ day: day, closeMk: null, db: null, mine: null, market: null, results: [], close: null, violations: [], losses: 0, stopped: false, won: 0, peakWon: 0, hints: 0 });
 })(typeof window !== 'undefined' ? window : globalThis);
