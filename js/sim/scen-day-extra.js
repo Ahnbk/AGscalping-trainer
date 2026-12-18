@@ -450,8 +450,148 @@
       spec: { duration: 70, trade: 'tgt', betWon: 1.5e7, clock: [{ from: 0, at: '14:56:00', scale: 44 }, { from: 30, at: '15:20:00', scale: 42 }, { from: 44, at: '16:10:00', scale: 900 }, { from: 56, at: '09:00:00', scale: 30, day: 1 }], stocks: { nas: nas, tgt: st } },
     };
   });
+
+  // 23) openbet: 프리마켓허수갭함정 (만쥬·수급단타왕 NXT 08시 얇은 호가 허수 갭 → 09시 본장 투매)
+  extend('openbet', ['프리마켓허수갭함정'], {
+    '프리마켓허수갭함정': ['관망', 'NXT 08시 프리마켓 얇은 호가(+6% · 8억) 허수 갭 → 09시 본장 투매 — 추격 금지'],
+  }, (seed, v, r) => {
+    const [, n2] = MT.scenNames(r);
+    const prev = r.int(12000, 18000), openPx = MT.roundTick(prev * 1.062);
+    const st = {
+      name: n2, role: '주문 종목', prev: prev, openPx: openPx, startPct: 6.2, liqEok: 1.4, valueStart: 8, progStart: -8, progQty: 400,
+      segs: [
+        { from: 0, to: 10, pct: 4.5, tempo: 10, buy: 0.28, size: 0.07, prog: -2.2, status: '본장 개장 갭 반납', why: '프리마켓 8억 원 얇은 호가로 만든 +6% 갭에 본장 매도가 쏟아집니다.' },
+        { from: 10, to: 22, pct: 2.1, tempo: 11, buy: 0.2, size: 0.08, prog: -3.2, status: '시가 이탈 급락', why: '외인·기관 본물량이 나오며 허수 갭이 그대로 무너집니다.' },
+        { from: 22, to: 200, pct: -0.4, tempo: 7, buy: 0.22, size: 0.06, prog: -2.5 },
+      ],
+    };
+    return {
+      variantName: '프리마켓허수갭함정',
+      guides: [
+        { t: 4, target: 'prog', sit: '프리마켓에서 +6.2% 갭이 떴지만 개장 직전 거래대금이 8억 원뿐입니다.', look: '거래대금(8억)과 프로그램 ▼', why: 'NXT 프리마켓은 호가가 얇아 소액으로도 큰 갭이 만들어집니다. 본장(09:00) 수급 확인 전 추격은 금지입니다.', act: '아직 사지 마십시오.' },
+        { t: 16, target: 'chart', sit: '09:00 본장이 열리자마자 시가 아래로 갭을 전부 반납합니다.', look: '차트의 시가 점선 아래 급락', why: '프리마켓 허수 갭 함정입니다. 시가를 다시 뚫고 본장 거래대금이 붙기 전엔 관망이 정답입니다.', act: '끝까지 관망하십시오.' },
+      ],
+      checks: { noEntry: true, noEntryOk: '프리마켓 얇은 호가 허수 갭을 추격하지 않고 본장 투매를 피했습니다 — 정답입니다.', noEntryBad: '프리마켓 거래대금이 얇은 허수 갭을 본장 초에 추격해 물렸습니다.' },
+      spec: { duration: 40, clockStart: '09:00:00', clockScale: 1, trade: 'tgt', betWon: 2e7, chartFirst: true, stocks: { tgt: st } },
+    };
+  });
+
+  // 24) rebreak: 거래량급감방어벽눌림 (만쥬·동주 호가창 진성 눌림 — 거래량 급감 + 방어벽 + 빨간 체결 재유입)
+  extend('rebreak', ['거래량급감방어벽눌림'], {
+    '거래량급감방어벽눌림': ['수익', '1차 돌파 → 거래량 급감·방어벽 지지 확인 → 빨간 대량 체결 재유입 진입 → 반등 익절'],
+  }, (seed, v, r) => {
+    const [, n2] = MT.scenNames(r);
+    const prev = r.int(8500, 8800), p = (px) => (px / prev - 1) * 100;
+    const st = {
+      name: n2, role: '주문 종목', prev: prev, startPct: p(9960), liqEok: 2.8, valueStart: 950, progStart: 35, progQty: 750,
+      segs: [
+        { from: 0, to: 8, pct: p(10090), tempo: 13, buy: 0.88, size: 0.1, prog: 2.4, wall: { price: 10000, shares: 70000, eatFrom: 3, eatTo: 7, eatFrac: 0.95 }, status: '1차 돌파', why: '10,000원 벽을 강하게 뚫었습니다. 눌림 지지를 기다립니다.' },
+        { from: 8, to: 22, pct: p(10020), tempo: 2.8, buy: 0.56, size: 0.03, prog: 0.5, status: '거래량 급감 · 방어벽 지지', why: '매도세가 줄어 거래량이 뚝 떨어지고 10,000원 매수 방어벽이 탄탄히 받칩니다.' },
+        { from: 22, to: 30, pct: p(10180), tempo: 14, buy: 0.9, size: 0.1, prog: 2.8, status: '빨간 대량 체결 재유입', why: '지지 확인 뒤 빨간 대량 체결이 다시 쏟아지며 반등합니다.' },
+        { from: 30, to: 52, pct: p(10440), tempo: 9, buy: 0.76, size: 0.07, prog: 1.8 },
+        { from: 52, to: 58, pct: p(10400), tempo: 6, buy: 0.28, size: 0.07, prog: -3.2 },
+        { from: 58, to: 200, pct: p(10220), tempo: 8, buy: 0.2, size: 0.07, prog: -2.8 },
+      ],
+    };
+    return {
+      variantName: '거래량급감방어벽눌림',
+      guides: [
+        { t: 14, target: 'book', sit: '10,000원 돌파 뒤 눌리는데 체결 속도가 느려지고(거래량 급감) 10,000원 매수 잔량이 버팁니다.', look: '체결 속도 둔화와 10,000원 매수 방어벽', why: '진짜 눌림목의 핵심 신호입니다: 거래량 감소 + 지지 호가 방어벽 유지.', act: '빨간 대량 체결이 다시 들어올 때까지 기다리십시오.' },
+        { t: 24, target: 'trades', wait: 'buy', sit: '방어벽 지지 위에서 빨간 대량 체결이 다시 쏟아집니다!', look: '체결창 빨간 대량 매수 재유입', why: '거래량 급감 지지 + 매수 체결 재유입 = 진성 눌림 1차 진입 자리입니다.', act: '[매수]를 누르십시오.' },
+        MT.halfGuide(2),
+        { t: 54, target: 'prog', wait: 'sellAll', sit: '고점에서 프로그램 순매수가 마이너스로 돌아섰습니다.', look: '프로그램 [0778] 증감 −', why: '반등 목표를 채우고 수급이 꺾였으니 남은 물량을 깔끔하게 정리합니다.', act: '[전량 매도]를 누르십시오.' },
+      ],
+      checks: { entry: { from: 22, to: 28, lateTo: 33 }, partial: { gain: 2 }, exit: { at: 54, within: 5, early: true, label: '프로그램 매도 전환 정리' } },
+      spec: { duration: 76, clockStart: '09:42:00', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
+    };
+  });
+
+  // 25) rebreak: 물타기자폭함정 (만쥬·동주 눌림 착각 물타기 금지 — 거래량 터지며 지지선 붕괴 시 칼손절)
+  extend('rebreak', ['물타기자폭함정'], {
+    '물타기자폭함정': ['손절', '지지선 붕괴 + 파란 대량 투매(거래량 급증) → 물타기 금지 · 즉시 전량 손절'],
+  }, (seed, v, r) => {
+    const [, n2] = MT.scenNames(r);
+    const prev = r.int(8500, 8800), p = (px) => (px / prev - 1) * 100;
+    const st = {
+      name: n2, role: '주문 종목', prev: prev, startPct: p(10060), liqEok: 2.5, valueStart: 880, progStart: 20, progQty: 700,
+      segs: [
+        { from: 0, to: 10, pct: p(10040), tempo: 5, buy: 0.58, size: 0.05, prog: 0.8, wall: { price: 10000, shares: 60000, eatFrom: 99, eatTo: 99 } },
+        { from: 10, to: 18, pct: p(10150), tempo: 12, buy: 0.85, size: 0.08, prog: 2.0, status: '재돌파 시도', why: '10,000원 위에서 고개를 들어 진입합니다.' },
+        { from: 18, to: 26, pct: p(9930), tempo: 14, buy: 0.14, size: 0.11, prog: -4.0, status: '지지선 붕괴 · 대량 투매', why: '거래량이 터지며 10,000원 지지선이 단번에 무너집니다. 물타기 절대 금지!' },
+        { from: 26, to: 200, pct: p(9680), tempo: 10, buy: 0.18, size: 0.09, prog: -3.5 },
+      ],
+    };
+    return {
+      variantName: '물타기자폭함정',
+      guides: [
+        { t: 12, target: 'book', wait: 'buy', sit: '10,000원 위 지지 뒤 반등 시도가 나옵니다. 정한 1차 비중으로 진입합니다.', look: '10,000원 지지선 위 반등', why: '손절 기준(10,000원 이탈)을 정해 두고 들어갑니다.', act: '[매수]를 누르십시오.' },
+        { t: 21, target: 'trades', wait: 'sellAll', sit: '10,000원 지지선이 깨지며 파란 대량 투매(거래량 급증)가 쏟아집니다!', look: '10,000원 붕괴 + 파란 대량 투매', why: '거래량이 터지며 지지선이 깨지는 건 눌림이 아니라 투매입니다. "싸졌다"며 물타기하면 계좌가 파탄납니다 — 즉시 전량 손절!', act: '[전량 매도]를 누르십시오.' },
+      ],
+      checks: { entry: { from: 10, to: 16, lateTo: 19 }, exit: { at: 21, within: 4, early: true, label: '지지선 붕괴 투매 칼손절(물타기 금지)' } },
+      spec: { duration: 48, clockStart: '09:48:00', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
+    };
+  });
+
+  // 26) strike: 지수윗꼬리선제익절 (만쥬 변동성 장세 — 내 종목 강세여도 선물 윗꼬리 음전 시 선제 익절)
+  extend('strike', ['지수윗꼬리선제익절'], {
+    '지수윗꼬리선제익절': ['수익', '보유 중 내 종목 +3% 강세지만 선물 고점 윗꼬리 음전 → 선제 익절로 수익 확정'],
+  }, (seed, v, r) => {
+    const [, n2] = MT.scenNames(r);
+    const prev = r.int(18000, 32000), openPx = MT.roundTick(prev * 1.02);
+    const tgt = {
+      name: n2, role: '주문 종목', prev: prev, openPx: openPx, startPct: 5.2, liqEok: 3.5, valueStart: 1300, progStart: 42, progQty: 800,
+      segs: [
+        { from: 0, to: 22, pct: 6.4, tempo: 7, buy: 0.68, size: 0.06, prog: 1.4 },
+        { from: 22, to: 30, pct: 5.8, tempo: 6, buy: 0.48, size: 0.06, prog: -0.6, status: '지수 윗꼬리 전환', why: '내 종목은 아직 버티지만 코스피200 선물이 고점 윗꼬리를 달고 음전했습니다.' },
+        { from: 30, to: 200, pct: 1.9, tempo: 11, buy: 0.2, size: 0.08, prog: -3.2, status: '지수 연동 수익 반납', why: '지수가 꺾이면 결국 개별 주도주도 차익 매물에 수익을 반납합니다.' },
+      ],
+    };
+    const fut = {
+      name: '코스피200 선물', role: '형님주 · 보기', prev: 400, startPct: 0.6, liqEok: 100, display: 'summary', valueStart: 50000, progStart: 200,
+      segs: [
+        { from: 0, to: 18, pct: 0.9, tempo: 4, buy: 0.65, size: 0.1, prog: 2, noise: 0, status: '고점 상승 중' },
+        { from: 18, to: 25, pct: -0.3, tempo: 10, buy: 0.2, size: 0.12, prog: -4, noise: 0, status: '윗꼬리 달고 음전 · 매도 전환' },
+        { from: 25, to: 200, pct: -1.1, tempo: 9, buy: 0.2, size: 0.12, prog: -4, noise: 0, status: '하락 가속' },
+      ],
+    };
+    return {
+      variantName: '지수윗꼬리선제익절',
+      guides: [
+        { t: 7, target: 'lead', sit: '내 종목은 +3% 수익권이고 코스피200 선물도 +0.8% 강세입니다.', look: '위쪽 형님주 카드', why: '변동성 장세에서는 개별 종목과 지수(선물) 방향을 함께 봅니다.', act: '보유 유지하며 위쪽 선물 카드를 살피십시오.' },
+        { t: 23, target: 'lead', wait: 'sellAll', sit: '코스피200 선물이 고점에서 윗꼬리를 달고 음전(-0.3%)했습니다!', look: '형님주 카드 "윗꼬리 달고 음전"', why: '내 종목 재료가 좋아도 지수가 윗꼬리를 달고 꺾이면 차익 매물이 쏟아집니다. 수익을 줄 때 선제적으로 챙깁니다.', act: '[전량 매도]를 누르십시오.' },
+      ],
+      checks: { exit: { at: 23, within: 6, early: true, label: '지수 윗꼬리 음전 선제 익절' } },
+      spec: { duration: 48, clockStart: '10:08:00', clockScale: 1, trade: 'tgt', betWon: 2e7, startPosition: true, stocks: { fut: fut, tgt: tgt } },
+    };
+  });
+
+  // 27) tempt: 갈것같은선취매유혹 (만쥬·디앤서 "갈 것 같은 종목 말고 가는 종목" — 체결 침묵 예측 매수 금지)
+  extend('tempt', ['갈것같은선취매유혹'], {
+    '갈것같은선취매유혹': ['관망', '재료·차트만 보고 체결·거래대금 없는 종목 미리 선취매 유혹 — 관망이 정답'],
+  }, (seed, v, r) => {
+    const [, n2] = MT.scenNames(r);
+    const prev = r.int(9000, 15000);
+    const st = {
+      name: n2, role: '주문 종목', prev: prev, startPct: 3.1, liqEok: 0.8, valueStart: 135, progStart: 1, progQty: 120,
+      segs: [
+        { from: 0, to: 14, pct: 3.3, tempo: 1.6, buy: 0.52, size: 0.02, prog: 0.1, status: '체결 침묵 · 횡보', why: '뉴스는 좋아 보이지만 돈(거래대금·체결 속도)이 안 붙어 2~3초씩 멈춰 있습니다.' },
+        { from: 14, to: 30, pct: -2.2, tempo: 3.5, buy: 0.22, size: 0.04, prog: -1.8, status: '수급 부재 흘러내림', why: '돈이 안 들어오는 종목은 기대감으로 미리 사면 손실과 멘탈만 깎입니다.' },
+        { from: 30, to: 200, pct: -3.6, tempo: 3.0, buy: 0.2, size: 0.04, prog: -2.0 },
+      ],
+    };
+    return {
+      variantName: '갈것같은선취매유혹',
+      guides: [
+        { t: 5, target: 'trades', sit: '뉴스와 차트는 "곧 갈 것 같아" 보이지만, 거래대금 135억에 체결창이 2~3초씩 끊깁니다.', look: '거래대금(135억)과 느린 체결창', why: '고수의 대원칙: "갈 것 같은 종목"을 미리 예측해 사지 말고, 실제로 돈이 들어와 "가는 종목"만 탑니다.', act: '아무것도 누르지 마십시오.' },
+        { t: 22, target: 'book', sit: '끝내 수급이 붙지 않고 슬금슬금 흘러내립니다.', look: '호가창 하락', why: '미리 선취매하지 않고 기다린 판단이 시간과 시드를 모두 지켰습니다.', act: '끝까지 관망하십시오.' },
+      ],
+      checks: { noEntry: true, noEntryOk: '"갈 것 같은" 예측 선취매 유혹을 참고 수급 없는 종목을 걸렀습니다 — 정답입니다.', noEntryBad: '샀습니다. 어긴 규칙: 체결 속도와 거래대금이 없는 종목을 기대감만으로 미리 선취매했습니다.' },
+      spec: { duration: 36, clockStart: '10:22:00', clockScale: 1, trade: 'tgt', betWon: 2e7, stocks: { tgt: st } },
+    };
+  });
+
   // MT.temptRule, MT.lookMarks, MT.thinkMap 등록 (가이드 스포트라이트·속생각 자동 연결)
-  if (MT.temptRule) Object.assign(MT.temptRule, { 윗꼬리돌파유혹: 'n5', 수익뒤뇌동: 'n8', FOMO급등추격: 'n2', 방향성혼합보험유혹: 'n6' });
+  if (MT.temptRule) Object.assign(MT.temptRule, { 윗꼬리돌파유혹: 'n5', 수익뒤뇌동: 'n8', FOMO급등추격: 'n2', 방향성혼합보험유혹: 'n6', 갈것같은선취매유혹: 'n1' });
   const EXTRA_MARKS = {
     '차트의 시가 점선 아래 지지 구간': [[['chart', '시가·전일종가 지지 구간']]],
     '차트 시가 점선 돌파 + 프로그램 ▲': [[['chart', '시가 재돌파'], ['prog:d5', '프로그램 ▲']]],
@@ -493,6 +633,14 @@
     '52주 신고가 점선과 프로그램': [[['chart', '52주 신고가 점선'], ['prog:d5', '프로그램 순매수']]],
     '호가창 "시간외(애프터마켓)" 하락': [[['book:px', '시간외 급락 가격']]],
     '다음 날 시초가 급락': [[['chart', '다음 날 -8.5% 갭하락']]],
+    '거래대금(8억)과 프로그램 ▼': [[['prog:pratio', '프리마켓 8억 얇은 거래대금'], ['prog:d5', '프로그램 ▼']]],
+    '차트의 시가 점선 아래 급락': [[['chart', '시가 점선 아래 갭 반납']]],
+    '체결 속도 둔화와 10,000원 매수 방어벽': [[['trades:tempo', '체결 속도 급감'], ['book:bid1', '10,000원 매수 방어벽']]],
+    '체결창 빨간 대량 매수 재유입': [[['trades:buytr', '빨간 대량 매수 재유입'], ['book:px', '반등 가격']]],
+    '10,000원 지지선 위 반등': [[['book:px', '10,000원 위 반등'], ['book:bid1', '매수 잔량']]],
+    '10,000원 붕괴 + 파란 대량 투매': [[['book:px', '10,000원 지지선 붕괴'], ['trades:selltr', '파란 대량 투매']]],
+    '형님주 카드 "윗꼬리 달고 음전"': [[['lead', '코스피200 선물 윗꼬리 음전']]],
+    '거래대금(135억)과 느린 체결창': [[['prog:pratio', '거래대금 135억 미달'], ['trades:tempo', '2~3초 침묵 체결창']]],
   };
   const EXTRA_THINK = {
     '차트의 시가 점선 아래 지지 구간': '전일 고가 추격 대신 시가~전일 종가 지지를 먼저 본다 → 여기서 버텨야 -2%:+5% 손익비가 나온다.',
@@ -535,10 +683,18 @@
     '52주 신고가 점선과 프로그램': '신고가 근접 + 프로그램 순매수 + 미 선물 안정 → 조건 완벽, 계획대로 분할 매수.',
     '호가창 "시간외(애프터마켓)" 하락': '16:10 애프터마켓 악재 급락 → 내일 본장은 더 크게 밀린다, 시장가 불가하니 몇 호가 아래 지정가로 즉시 정리.',
     '다음 날 시초가 급락': '본장이 -8.5% 갭하락 출발했다 → 어제 애프터마켓에서 바로 자른 판단이 계좌를 살렸다.',
+    '거래대금(8억)과 프로그램 ▼': '프리마켓 8억 원으로 만든 +6% 허수 갭이다 → 본장 수급이 붙기 전엔 절대 추격하지 않는다.',
+    '차트의 시가 점선 아래 급락': '09:00 본장 물량에 허수 갭이 그대로 무너졌다 → 얇은 프리마켓 갭을 안 따라간 게 정답.',
+    '체결 속도 둔화와 10,000원 매수 방어벽': '매도 체결이 뚝 끊기고 10,000원 방어벽이 버틴다 → 진짜 눌림 조건 충족, 빨간 대량 체결을 기다린다.',
+    '체결창 빨간 대량 매수 재유입': '방어벽 위에서 빨간 대량 매수가 다시 터졌다 → 지금이 진성 눌림 1차 진입 타점.',
+    '10,000원 지지선 위 반등': '지지선 위 반등 시도 → 정한 1차 비중만 들어가고, 10,000원 깨지면 즉시 손절한다.',
+    '10,000원 붕괴 + 파란 대량 투매': '거래량이 터지며 지지선이 무너졌다 → 이건 눌림이 아니라 투매다, 물타기 절대 금지·즉시 전량 손절.',
+    '형님주 카드 "윗꼬리 달고 음전"': '내 종목은 아직 버티지만 선물이 고점 윗꼬리 달고 음전했다 → 차익 투매 나오기 전에 수익을 먼저 챙긴다.',
+    '거래대금(135억)과 느린 체결창': '재료는 좋아 보여도 돈과 체결이 안 붙는다 → "갈 것 같은 종목" 예측 선취매 금지, 가는 종목만 탄다.',
   };
   if (MT.lookMarks) Object.assign(MT.lookMarks, EXTRA_MARKS);
   if (MT.thinkMap) {
-    ['openbet', 'pair', 'breakout', 'vi', 'leader', 'sangtta', 'nakju', 'strike', 'tempt', 'jongga'].forEach((id) => {
+    ['openbet', 'pair', 'breakout', 'rebreak', 'vi', 'leader', 'sangtta', 'nakju', 'strike', 'tempt', 'jongga'].forEach((id) => {
       MT.thinkMap[id] = MT.thinkMap[id] || {};
       Object.keys(EXTRA_MARKS).forEach((k) => { if (!MT.thinkMap[id][k]) MT.thinkMap[id][k] = EXTRA_THINK[k] || (k + ' — 원칙대로 확인하고 행동한다.'); });
     });

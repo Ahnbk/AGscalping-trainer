@@ -16,7 +16,7 @@
   D.SIZES = [['full', '적극 — 정한 금액 전부'], ['std', '표준 — 절반~2/3'], ['small', '소액 — 1/5 이하'], ['zero', '안 함']];
   D.W = { full: 1, std: 0.6, small: 0.2, zero: 0 };
   const TECH_OF = { pair: 'pair', 'pair-vi': 'pair', breakout: 'breakout', rebreak: 'breakout', sangtta: 'sangtta', nakju: 'nakju', openbet: 'openbet', tempt: 'none' };
-  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1 };
+  const NONE_VAR = { 'pair:동시상한가_3등주유혹': 1, 'openbet:갭과열투매': 1, 'openbet:프리마켓허수갭함정': 1, 'breakout:개장3분휩쏘': 1, 'sangtta:오전10시이후늦은상따': 1, 'nakju:개별악재투매함정': 1, 'nakju:2차투매_가짜바닥': 1 };
   const VI_HOLD = { 해제상승: 1, 해제투매: 1, 개장직후동적VI: 1 };
   D.HOLD = { strike: 1, leader: 1 }; // 들고 있는 종목 관리 판 (기법 고르기 없음)
   D.isHold = (r) => !!(D.HOLD[r.id] || (r.id === 'vi' && (!r.variant || VI_HOLD[r.variant])));
@@ -28,12 +28,12 @@
 
   // 장세(MT.marketGuide 순서)마다 장중 판 후보(모두 5개 이상) · 함정 · 종가 베팅 상황
   D.POOL = [
-    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['leader'], ['leader', '2등주역전상한가']], trap: ['속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배'] },
-    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['pair', '횡보'], ['pair', '디커플링'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄', '17시NXT돌파종배'] },
-    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['잡주VI', '속보추격'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산'] },
-    { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
+    { main: [['pair'], ['pair-vi'], ['sangtta'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['leader'], ['leader', '2등주역전상한가']], trap: ['속보추격', '잡주VI'], close: ['갭상승', '시간외급등', '시간외악재공시', '고가대비윗꼬리탈락', '17시NXT돌파종배'] },
+    { main: [['breakout', '대형주라운드피겨'], ['rebreak'], ['rebreak', '거래량급감방어벽눌림'], ['pair', '횡보'], ['pair', '디커플링'], ['strike', '프로그램매도'], ['strike', '시가이탈'], ['sangtta', '오전10시이후늦은상따']], trap: ['속보추격', '잡주VI', '윗꼬리돌파유혹'], close: ['갭상승', '독자수급소액종베', '동시호가폭탄', '17시NXT돌파종배'] },
+    { main: [['pair'], ['breakout'], ['breakout', '시가지지선제돌파'], ['rebreak', '거래량급감방어벽눌림'], ['rebreak', '물타기자폭함정'], ['pair-vi'], ['strike', '프로그램매도'], ['strike', '템포사망'], ['strike', '지수윗꼬리선제익절'], ['openbet', '신규주스팩시가베팅'], ['leader', '2등주역전상한가'], ['sangtta', '오전10시이후늦은상따'], ['nakju', '개별악재투매함정']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹'], close: ['갭상승', '고가대비윗꼬리탈락', '동시호가폭탄', '시간외악재공시', '17시NXT돌파종배', '밤사이거시반전08시청산'] },
+    { main: [['openbet'], ['openbet', '갭과열투매'], ['openbet', '프리마켓허수갭함정'], ['openbet', '신규주스팩시가베팅'], ['breakout', '시가지지선제돌파'], ['vi', '해제상승'], ['vi', '해제투매'], ['vi', '개장직후동적VI'], ['breakout', '개장3분휩쏘'], ['strike', '지수급락동반이탈'], ['strike', '지수윗꼬리선제익절']], trap: ['속보추격', '잡주VI'], close: ['미선물급락', '고가대비윗꼬리탈락'] },
     { main: [['nakju', '반등'], ['nakju', '계속하락'], ['nakju', '반등후재하락'], ['nakju', '2차투매_가짜바닥'], ['strike', '프로그램매도'], ['pair', '상풀림']], trap: ['잡주VI', '속보추격', '방향성혼합보험유혹'], close: ['동시호가폭탄', '미선물급락', '밤사이거시반전08시청산'] },
-    { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보']], trap: ['잡주VI', '속보추격'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베'] },
+    { main: [['breakout', '무반응'], ['rebreak', '재돌파실패'], ['openbet', '발매도계속'], ['openbet', '프리마켓허수갭함정'], ['tempt', '윗꼬리돌파유혹'], ['pair', '횡보']], trap: ['잡주VI', '속보추격', '갈것같은선취매유혹'], close: ['미선물급락', '고가대비윗꼬리탈락', '독자수급소액종베'] },
   ];
   // 장세마다 맞는 비중 (장세별 7대 매매법 비중 칸). windWarn이면 한 단계 축소도 정답 인정
   D.sizeOk = function (ri, tech, windWarn) {
