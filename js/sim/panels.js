@@ -171,6 +171,8 @@
     (s.def.lines || []).forEach((l) => lines.push([l.price, l.color, l.label]));
     const wall = s.def.segs.find((x) => x.wall); if (wall) lines.push([wall.wall.price || MT.roundTick(s.prev * (1 + wall.wall.pct / 100)), '#c77d00', '기준선']); // 실제 차트에서도 벽 가격에 직접 긋는 수평선
     if (s.def.openPx || s.dayClose != null) lines.push([s.openPx, '#6b7280', '시가']);
+    if (!lines.length && hs.length) lines.push([hs[0].p, '#94a3b8', '기준가']);
+    if (sim.pos && sim.pos.qty > 0 && sim.pos.avg > 0) lines.push([sim.pos.avg, '#7c3aed', '내 평단']);
     let lo = Math.min(...hs.map((x) => x.p)), hi = Math.max(...hs.map((x) => x.p));
     lines.forEach((l) => { lo = Math.min(lo, l[0]); hi = Math.max(hi, l[0]); });
     if (hi === lo) { hi += MT.tickSize(hi); lo -= MT.tickSize(lo); }
