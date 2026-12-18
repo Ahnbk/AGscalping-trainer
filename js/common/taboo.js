@@ -100,15 +100,21 @@
     state: ['내 상태', ['오늘 −0.6% · 연속 손절 0번', '어제 복기·출금 마침 · 오늘 손실 한도 −2% 적어 둠', '오늘 매매 1회 · 원칙 준수 중'],
       [['방금 −1,000만 손절 뒤 바로', 'n9'], ['오늘 −3.2% · 3연패', 'n9'], ['오전 +2% 뒤 목표 금액 채우려고', 'n8'], ['어제 복기 안 함', 'n10'], ['계좌 고점 대비 −35%인데 기존 전략 강배팅 유지', 'n9']]],
   };
+  const CLEAN_SETS = [
+    { why: '전날 밤 정리한 테마 1등주 상한가 → 같은 계열 2등주 (3줄 논리 있음)', stock: '같은 테마 3종목 동반 · 시총 1,800억 · 매수 1~5호가 합계 6억', time: '09:12 — 골든타임' },
+    { why: '어제 DB에 올린 수주 재료 · 외국인·기관 양매수', stock: '시총 4,200억 · 거래대금 1,100억 · 호가 두꺼움', time: '14:58 — 종가 베팅 정규장 분할 구간' },
+    { why: '2-2-2 법칙으로 압축한 주도 섹터 대장주 · 전일 강세 연속 확인', stock: '시총 3조+ 대형 주도주 · 60/120 정배열', time: '17:10 — 초반 NXT 흔들림 뒤 정규장 종가 돌파' },
+  ];
   function spotQ(r) {
     const fams = MT.sceneGen.shuffle(r, Object.keys(PLAN)).slice(0, 4);
     const clean = r() < 0.15;
     const bad = clean ? -1 : r.int(0, 3);
+    const base = r.pick(CLEAN_SETS);
     let rule = null;
     const rows = fams.map((f, i) => {
       const P = PLAN[f];
       if (i === bad) { const b = r.pick(P[2]); rule = b[1]; return [P[0], b[0], '', 'p' + i]; }
-      return [P[0], r.pick(P[1]), '', 'p' + i];
+      return [P[0], base[f] || r.pick(P[1]), '', 'p' + i];
     });
     const opts = rows.map((x, i) => (i + 1) + '. ' + x[0] + ' 칸').concat(['위반 없음 — 사도 된다']);
     const a = clean ? 4 : bad;
