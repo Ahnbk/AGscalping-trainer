@@ -60,6 +60,7 @@
       D.fill(box, head, h('div', { class: 'dy-score' }, [h('b', null, ['전날 장세 ' + st.closeMk.total + ' / 8'])]),
         h('p', null, [(ans.regime === bi ? '✓ ' : '✗ ') + '오늘 장세: ', h('b', null, [M[bi][0]]), ans.regime !== bi ? ' (내 답: ' + M[ans.regime][0] + ')' : '']),
         h('p', { class: 'dy-why' }, ['알아보는 신호: ' + M[bi][1]]),
+        ans.regime !== bi ? h('p', { class: 'dy-why' }, [h('a', { class: 'dy-link', href: '#learn/L12' }, ['📖 L12 장세 · 코스피/코스닥 거래대금 분리 판별 복습 →'])]) : null,
         h('div', { class: 'dy-row' }, [h('button', { class: 'btn big', onclick: done }, ['종목 선정으로 →'])]));
     }
     return () => { if (gd) gd.stop(); };
@@ -108,6 +109,7 @@
         h('p', { class: 'dy-why' }, ['알아보는 신호: ' + M[ri][1]]),
         h('p', null, [mark(sc.size) + '비중·주력: ' + M[ri][3] + ' — ' + M[ri][4]]),
         h('p', null, [mark(sc.ban) + '하지 말 것: ' + M[ri][6]]),
+        sc.total < 12 ? h('p', { class: 'dy-why' }, [h('a', { class: 'dy-link', href: '#learn/L12' }, ['📖 L12 장세 · 거래대금 분리 판별 복습']), ' · ', h('a', { class: 'dy-link', href: '#c/train/scene/c-sort' }, ['🧪 실전 판단·계좌 솔루션 훈련'])]) : null,
         h('div', { class: 'dy-row' }, [h('button', { class: 'btn big', onclick: done }, ['09:00 장 시작 →'])]));
     }
     return () => { if (gd) gd.stop(); };
