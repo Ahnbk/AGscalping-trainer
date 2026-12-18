@@ -543,7 +543,58 @@
 | **v1.1.5** (Pretendard 웹폰트 · 카드 블록 디자인 · 차트 평단/기준가 점선) | ① `index.html`에 **`Pretendard Variable`** 무료 웹폰트 CDN 로드 및 `theme.css` 우선 선언(윈도우 기본 맑은 고딕 탈피 · 숫자 `tabular-nums` 정렬) ② `.sc-opt` 파란 벽돌 버튼을 **토스증권/shadcn 스타일 화이트 선택 카드**(`1.5px` 연한 테두리 + hover 블루 하이라이트 + 홀수 마지막 버튼 중앙 풀폭 정렬)로 전면 리뉴얼 ③ `.st.board` 상황판에 상단 블루 포인트 바·슬림 헤더·항목/값 명도 위계 적용 ④ `js/sim/panels.js` 차트에 **보유 중 `내 평단` 보라 점선** 자동 표시 및 기준선 없는 판(짝짓기·상따·VI·낙주·유혹 등)의 **`기준가` 회색 점선** 기본 표시 추가 | `OK 4570 passed, 0 failed` (`839b9ee`) |
 | **v1.1.6** (하루 실전 1단계 DB 가이드 선클릭 갇힘 버그 수정) | `js/day/day-db.js`에서 가이드 설명 단계(`pick` / `rank-테마`) 도달 전에 종목 체크박스나 1·2·3등 칩을 미리 눌러버리면, 막상 해당 가이드 단계에서 이미 선택 완료 상태가 되어 `"4등이 아닙니다"` 오류만 뜨며 진행 불가(Soft-lock)가 되던 원본 버그 수정: ① 해당 가이드 단계(`gd.cur.k === 'pick'`, `gd2.cur.k === 'rank-' + th`)가 아닐 때의 선클릭 차단 및 안내 ② 이미 완료 상태 진입 시 안전 탈출(`gd2.next()`) 이중 방어 | `OK 4570 passed, 0 failed` (`4df72f6`) |
 | **v1.2.0** (전체 가이드·인터랙션 갇힘 전수검사 & 최종 코드리뷰 마감) | 앱 전체 가이드/대기 흐름(`day-db.js`, `day-market.js`, `day-view.js`, `sim/view.js`, `scene/view.js`, `pad/view.js`) 전수검사 및 5건 추가 수정: ① `js/sim/view.js` `openGuide`에서 미보유 중 매도 대기(`sellHalf`/`sellAll`), 이미 판별 완료된 `judge`, 체결 불가 상태(`locked`/`vi`)의 매수 대기가 뜨면 자동 `wait: null` 전환으로 영구 갇힘 원천 차단 ② `js/day/day-view.js` `stopAsk` 1단계 가이드 중단 시 스포트라이트 덮개 잔류 버그 수정(`sub` cleanup 등록) ③ `js/day/day-db.js` `pick` 완료 후 `◀ 앞 설명` 복귀 시 필수 통과 종목 체크 해제 방지 ④ `js/day/day-market.js` `closeView`/`marketView` `finish()` 중복 실행 가드(`doneOnce`) ⑤ `js/day/day-view.js` `live()` 중복 진입 가드(`lived`) 및 `openQuit()` 모달 중복 정리 | `OK 4570 passed, 0 failed` · 630일 전수 논리 오류 0건 (`9e12302`) |
-| **v1.2.1** (형님주 미니카드 시야 거리 축소) | 낙주 매매 등에서 `코스피200 선물`·`삼성전자` 형님주 카드(`.sim-cards`)가 와이드 PC 화면에서 `1fr`로 양옆 끝까지 벌어지던 레이아웃을 `@media (min-width: 720px)` 기준 `minmax(190px, 280px)` 컴팩트 카드로 나란히 붙여 한 시야에 동시 스캔 가능하도록 개선 (`css/sim.css`) | `tests/run.js` 검증 및 GitHub Pages 푸시 |
+| **v1.2.1** (형님주 미니카드 시야 거리 축소) | 낙주 매매 등에서 `코스피200 선물`·`삼성전자` 형님주 카드(`.sim-cards`)가 와이드 PC 화면에서 `1fr`로 양옆 끝까지 벌어지던 레이아웃을 `@media (min-width: 720px)` 기준 `minmax(190px, 280px)` 컴팩트 카드로 나란히 붙여 한 시야에 동시 스캔 가능하도록 개선 (`css/sim.css`) | `OK 4570 passed, 0 failed` (`3e2d2da`) |
+
+---
+
+## PART 8. 원본 이식용 코드 수정 파일 매니페스트 (총 21개 파일)
+
+원본 저장소(`c:\DATA\cording\scalping-trainer`) 대비 `AGscalping-trainer`에서 **신규 추가(4개) · 수정(17개)**된 전체 파일과 각 파일의 핵심 코드 변경 내역입니다. 추후 원본 프로젝트에 기능을 선별·일괄 이식할 때 이 표와 커밋 해시를 기준으로 바로 반영할 수 있습니다.
+
+### 1. 신규 추가 파일 (4개)
+| 파일 경로 | 역할 및 핵심 구현 내용 |
+|---|---|
+| `js/sim/scen-day-extra.js` | **실전 상황 22종 확장 모듈** (`breakout`, `openbet`, `jongga`, `strike`, `nakju`, `sangtta`, `pair`, `leader`, `vi`, `tempt` 변형 22종 추가 · 총 시뮬 69종 / 도감 67종) + 신규 22종 전체 `MT.thinkMap` 1인칭 고수 혼잣말 40개 맞춤 등록 |
+| `js/sim/sound.js` | **하이브리드 HTS 음성/효과음 엔진** — `Web Audio API` 효과음(체결/실패/틱/VI), `SpeechSynthesis` 한국어 체결 음성, `IndexedDB` 기반 로컬 영웅문 `.wav` 파일 로드 및 우선 재생 |
+| `.gitignore` | 저작권 보호용 로컬 음원(`*.wav`, `*.mp3`, `audio/local/`) 원격 커밋 차단 |
+| `docs/AG_HANDOFF_REPORT.md` | 본 누적 코드리뷰 · 제안서 · 변경 로그 · 파일 매니페스트 전문 |
+
+### 2. 수정 파일 — JavaScript 로직 (9개)
+| 파일 경로 | 핵심 코드 수정 내용 |
+|---|---|
+| `js/sim/view.js` | ① `mode === 'hint'` 읽기 전용(`wait: null`) ② `hideQuit` 중복 `[그만]` 제거 및 `r.quit` 처리 ③ `betWon` 장세 비중 금액 연동 ④ 체결/실패/틱 `MT.sound.play()` 연동 ⑤ `openGuide` 실행 불가 `wait`(미보유 매도·완료된 `judge`·`locked`/`vi` 매수) 자동 `wait: null` 전환으로 영구 갇힘 방지 |
+| `js/sim/panels.js` | 가격 흐름 차트(`P.chart`)에 보유 중 **`내 평단` 보라 점선**(`sim.pos.avg`) 자동 표시 및 기준선 없는 판(짝짓기·상따·VI·낙주·유혹 등)의 **`기준가` 회색 점선** 기본 표시 추가 |
+| `js/day/day-data.js` | ① `D.isHold(round)`로 `vi` 보유/진입 판별 분리 ② `D.CARD.jongga` `variantName` 전달 및 `D.CARD.tempt` 중립 팩트 표기 ③ `D.WIND` 09:05 풍향계(외인 코스피 `-1조+` 포함) · `D.CHECK10` 매수 직전 10초 체크리스트 · `D.SIZE_DOWN` 비중 축소 매핑 ④ DB 레슨 링크 `L5→L4` · `nakju` 종목명(`LG전자`) 동기화 |
+| `js/day/day-run.js` | ① `D.sizeOk(ri, tech, windWarn)` 풍향계 경고 시 비중 1단계 축소 일관 채점 ② `day.drill` 재진입 가드 ③ `ri=4,5` 모순 없는 변형 확장 및 `오버나잇 0%` 장세에서 매수 필수 `시간외악재공시` 제외 ④ 골든타임 `15:08` 판 제외로 종가(`14:56`)와의 시계 역전 해소 ⑤ `day-draft` 임시 저장/복원(`saveDraft`/`loadDraft`/`clearDraft`) |
+| `js/day/day-view.js` | ① `09:05 풍향계` 단계 · `☕ 10시 조기 퇴근` 모달 · `-30% 페이백` 및 일일 `-2.5%` 손실 한도 브레이크 ② `📋 내 계획`(+ 10초 체크리스트) · `[⏸ 중단/저장]` 모달 ③ 복기 `원칙 준수율 O/X 성적표` · 10초 회고 태그(`#관점혼합`, `#비중원칙붕괴` 포함) · 마감 3대 체크리스트 ④ `stopAsk` 스포트라이트 `sub` 정리 훅 · `live()` 중복 진입 가드(`lived`) · 모달 중복 정리 |
+| `js/day/day-db.js` | ① 가이드 설명 전 체크박스(`pick`)·서열 칩(`rank-테마`) 선클릭 차단 ② 이미 선택 완료 상태 진입 시 `gd2.next()` 안전 탈출 ③ `pick` 완료 후 `◀ 앞 설명` 복귀 시 필수 통과 종목(`passN`) 체크 해제 방지 |
+| `js/day/day-market.js` | `closeView` / `marketView`의 `finish()` 중복 실행 방지 가드(`doneOnce`) 추가 |
+| `js/common/taboo.js` | 공통 과정 `c-sort`를 **실전 4포맷 혼합 훈련**(`spotQ` 지뢰 찾기 + `actionQ` 장중 4지선다 + `reviewQ` 진짜 매매 복기 + `condQ` 조건표)으로 전면 개편, `CLEAN_SETS`로 비현실적 조합 차단, 2026 증보판 4대 이론 반영 |
+| `tests/run.js` | 신규 `scen-day-extra.js`·`sound.js` 로딩 반영 및 전체 4,570개 자동 테스트 통과 유지 |
+
+### 3. 수정 파일 — UI/UX · 스타일 · PWA 배포 (8개)
+| 파일 경로 | 핵심 코드 수정 내용 |
+|---|---|
+| `index.html` | `Pretendard Variable` 웹폰트 CDN 로드, `scen-day-extra.js`·`sound.js` 스크립트 등록, 상단 `가/가+/가++`·`다크`·`사운드` 툴바 추가, `stamp_versions.py` 캐시 버스팅 스탬핑 |
+| `css/theme.css` | `Pretendard Variable` 우선 선언, 전역 글자 크기(`data-fs="lg"/"xl"`), HTS 다크 모드(`data-theme="dark"`), `.bk-head` 명도비(`#5b6573`) 개선, 일반 퀴즈(`.quiz`, `.opt`) 화이트 카드 UI 및 다크/확대 연동 |
+| `css/scene.css` | 퀴즈·장면 훈련 PC 가독성 확대(`.sc-box` `1080px`, 본문 `19px`, 질문 `23px`, 보기 `18px`), `.st.board` 블루 포인트 카드형 상황판, `.sc-opt` 토스증권/shadcn 스타일 화이트 선택 카드 + 2열 그리드 + 홀수 마지막 항목 중앙 풀폭 정렬 |
+| `css/sim.css` | L152 잔여 `}` 구문 오류 수정, PC 와이드 화면 형님주 미니카드(`.sim-cards`) `minmax(190px, 280px)` 컴팩트 배치 |
+| `css/day.css` | 하루 실전 3단계 타이머 바·긴급 점멸, `📋 내 계획`·중단 모달, 회고 태그, `O/X` 원칙 준수율 배지, 다크 모드 대응 스타일 |
+| `css/order-book.css` | 호가창 클릭 주문 영역 다크 모드 및 가독성 보완 |
+| `manifest.webmanifest` | 원본 앱과 별도 설치 가능하도록 PWA 앱명(`AG 스캘핑 훈련`) 분리 |
+| `sw.js` | 서비스워커 캐시 키(`ag-scalping-trainer-v1`) 분리 및 신규 파일 오프라인 프리캐시 반영 |
+
+### 4. 전체 Git 커밋 이력 (`Ahnbk/AGscalping-trainer` `main`)
+1. `26c00ee` — `v1.0` 초기 복사 · Part 1~4 구현 · 630일 논리 교정 · 5개 과정 레슨 대조 교정 · 원격 PWA 분리
+2. `72232a4` — `v1.1.0` 《트레이딩의 정석》 마스터북 & 2026 증보판 반영 (도감 67종 · 10시 조기퇴근 · 30% 페이백 · O/X 복기)
+3. `ce5be68` — `v1.1.1` 신규 22종 가이드 모드 '속으로' 실전 고수 혼잣말 40개 맞춤 작성
+4. `e1b2f3e` — `v1.1.2` 공통 과정 퀴즈형 훈련 실전 4포맷 개편 (지뢰 찾기 · 결단 · 진짜 복기 · 2026 증보판)
+5. `18fc00a` — `v1.1.3` 실전성 3건 보완 (`spotQ` 세트화 · `tempt` 팩트 문구 · 시계 역전 해소) 및 인수인계 문서 저장소 포함
+6. `aa2d689` — `v1.1.4` 퀴즈·장면 훈련 PC 타이포그래피 확대 & 2열 카드 그리드 & 다크/확대 연동
+7. `839b9ee` — `v1.1.5` `Pretendard Variable` 웹폰트 · 화이트 선택 카드 블록 리뉴얼 · 차트 `내 평단`/`기준가` 점선
+8. `4df72f6` — `v1.1.6` 하루 실전 1단계 DB 가이드 선클릭 갇힘(Soft-lock) 버그 수정
+9. `9e12302` — `v1.2.0` 전체 가이드·인터랙션 갇힘 전수검사, 스포트라이트 정리, 재진입 가드
+10. `3e2d2da` — `v1.2.1` 와이드 화면 형님주 미니카드(`.sim-cards`) 컴팩트 나란히 배치
 
 
 
