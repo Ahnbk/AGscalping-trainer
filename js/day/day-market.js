@@ -51,7 +51,9 @@
         .concat([{ at: optAt(box, 'regime', bi), sit: '그래서 오늘은 "' + M[bi][0] + '"입니다.', why: '알아보는 신호: ' + M[bi][1], act: '주황 테두리의 장세를 누르십시오.', wait: true, k: 'regime' }]);
       gd = D.guide(box, steps, () => { btn.disabled = false; btn.click(); });
     }
+    let doneOnce = false;
     function finish() {
+      if (doneOnce) return; doneOnce = true;
       if (gd) gd.stop();
       st.closeMk = { total: D.scoreClose(bi, ans.regime), ans: ans.regime };
       if (!L.now || L.n === 1) return done();
@@ -92,7 +94,9 @@
         ]);
       gd = D.guide(box, steps, () => { btn.disabled = false; btn.click(); });
     }
+    let doneOnce = false;
     function finish() {
+      if (doneOnce) return; doneOnce = true;
       if (gd) gd.stop();
       const sc = D.scoreMarket(ri, ans);
       st.market = Object.assign(sc, { ans: Object.assign({}, ans) });

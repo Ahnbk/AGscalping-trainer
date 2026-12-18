@@ -21,6 +21,7 @@
     const nameCell = (v, r) => h('label', { class: 'dy-pick' }, [
       h('input', { type: 'checkbox', checked: picked.has(r.name), onchange: (e) => {
         if (gd && (!gd.cur || gd.cur.k !== 'pick')) { e.target.checked = picked.has(r.name); gd.wrong('먼저 위 설명을 읽고 [다음]을 누르십시오.'); return; }
+        if (gd && !e.target.checked && passN.includes(r.name)) { e.target.checked = true; gd.wrong('이미 고른 기준 통과 종목입니다. 나머지 주황 테두리 종목을 체크하십시오.'); return; }
         if (gd && e.target.checked && !passN.includes(r.name)) { e.target.checked = false; gd.wrong(r.name + ' — ' + (r.pct < 15 ? '등락률이 +15%에 못 미칩니다.' : '거래대금이 500억 원에 못 미칩니다.')); return; }
         if (e.target.checked) picked.add(r.name); else picked.delete(r.name); cnt.textContent = picked.size + '개 고름';
         if (gd && gd.cur && gd.cur.k === 'pick' && passN.every((n) => picked.has(n))) gd.next();

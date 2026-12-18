@@ -315,7 +315,13 @@
       if (!view) { guideCount++; if (gHist[gHist.length - 1] !== i) gHist.push(i); }
       const pos = view ? gHist.lastIndexOf(i) : gHist.length - 1, past = pos < gHist.length - 1;
       const isHint = mode === 'hint';
-      const g = (past || isHint) ? Object.assign({}, built.guides[i], { wait: null }) : built.guides[i];
+      const rawG = built.guides[i];
+      const cantWait = rawG.wait && (
+        ((rawG.wait === 'sellHalf' || rawG.wait === 'sellAll') && sim.pos.qty <= 0) ||
+        ((rawG.wait === 'real' || rawG.wait === 'fake') && sim.log.some((e) => e.type === 'judge')) ||
+        (rawG.wait === 'buy' && (sim.target().status === 'locked' || sim.target().status === 'vi'))
+      );
+      const g = (past || isHint || cantWait) ? Object.assign({}, rawG, { wait: null }) : rawG;
       const marks = guideMarks(g);
       let btn = null;
       // 주문 안내는 호가창 클릭이 먼저 (호가창 클릭 주문 연습과 같은 방식) · 아래 단추는 보조

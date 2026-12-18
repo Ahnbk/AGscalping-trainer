@@ -130,7 +130,8 @@
     }
     function openQuit() {
       if (stage >= 5 || day.drill) { clean(); window.removeEventListener('beforeunload', onUnload); menu(view); return; }
-      const wrap = h('div', { class: 'dy-plan-pop', onclick: (e) => { if (e.target === wrap) wrap.remove(); } });
+      const old = document.querySelector('.dy-plan-pop.ag-qt-m'); if (old) old.remove();
+      const wrap = h('div', { class: 'dy-plan-pop ag-qt-m', onclick: (e) => { if (e.target === wrap) wrap.remove(); } });
       wrap.append(h('div', { class: 'dy-plan-box', role: 'dialog', 'aria-label': '하루 실전 중단' }, [
         h('b', { style: 'font-size:17px' }, ['하루 실전을 잠시 멈출까요?']),
         h('p', { class: 'muted small' }, ['임시 저장하면 나중에 메뉴에서 지금 단계부터 이어서 풀 수 있습니다.']),
@@ -252,7 +253,9 @@
       }
       sub = () => { if (gd) gd.stop(); };
 
+      let lived = false;
       function live() {
+        if (lived) return; lived = true;
         clearInterval(timer); if (gd) gd.stop(); gd = null;
         bar.classList.add('in-live');
         body.replaceChildren();
@@ -330,7 +333,10 @@
       const more = h('button', { class: 'btn ghost', onclick: () => { if (gd) { gd.wrong('원칙은 여기서 끄는 것입니다.'); return; } st.violations.push(why === 'loss' ? '일일 손실 한도 도달 뒤에도 계속함' : why === 'payback' ? '30% 페이백 룰 도달 뒤에도 계속함' : '연속 ' + st.losses + '번 손절 뒤에도 계속함'); st.losses = 0; drawBar(); next(); } }, ['한 번만 더 해 본다']);
       MT.put(body, h('div', { class: 'dy-card' }, [h('b', null, [reason]), h('p', null, ['가상 손익 ' + won(st.won) + '. 지금 기분으로 다음 판을 하면 어떻게 될까요?'])]), h('div', { class: 'dy-row' }, [off, more]));
       let gd = null;
-      if (L.n === 1) gd = D.guide(body, [{ k: 'off', wait: true, at: () => [off], sit: reason + ' 오늘 내 판단이 시장과 어긋나 있다는 신호입니다.', why: '여기서 더 하면 복수 매매가 됩니다. 원칙: 2~3연패 · 일일 −2~−3% · 수익 30% 페이백이면 HTS를 끕니다.', act: '[HTS 끄기]를 누르십시오.' }]);
+      if (L.n === 1) {
+        gd = D.guide(body, [{ k: 'off', wait: true, at: () => [off], sit: reason + ' 오늘 내 판단이 시장과 어긋나 있다는 신호입니다.', why: '여기서 더 하면 복수 매매가 됩니다. 원칙: 2~3연패 · 일일 −2~−3% · 수익 30% 페이백이면 HTS를 끕니다.', act: '[HTS 끄기]를 누르십시오.' }]);
+        sub = () => { if (gd) gd.stop(); };
+      }
     }
 
     // ---------- ⑤ 종가 베팅 ----------
