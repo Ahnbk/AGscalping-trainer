@@ -152,6 +152,61 @@
     return { stages: stages, total: total, done: done, pct: pct, rank: rank, currentStage: currentStage, nextItem: nextItem };
   }
 
+  function isActive() { return !!MT.store.get('curActive', false); }
+  function start(itemKey) {
+    MT.store.set('curActive', true);
+    if (itemKey) MT.store.set('curLastKey', itemKey);
+  }
+  function stop() {
+    MT.store.set('curActive', false);
+    const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
+    if (old) old.remove();
+  }
+  function findItem(k) {
+    for (const st of STAGES) {
+      const it = st.items.find((x) => x.k === k);
+      if (it) return { stage: st, item: it };
+    }
+    return null;
+  }
+
+  function renderRibbon() {
+    if (typeof document === 'undefined') return;
+    const viewEl = document.getElementById('view');
+    if (!viewEl || !viewEl.parentNode) return;
+    const old = document.getElementById('cur-ribbon');
+    const hash = (location.hash || '#home').replace(/^#/, '');
+    // 커리큘럼 홈 자체에서는 히어로 카드가 있으므로 상단 리본 생략
+    if (!isActive() || hash === 'curriculum') { if (old) old.remove(); return; }
+    const sum = summary();
+    const lastKey = MT.store.get('curLastKey', '');
+    const curRef = findItem(lastKey);
+    const curEv = curRef ? evalItem(curRef.item) : null;
+    const curDone = !!(curEv && curEv.done);
+    const label = curRef ? (curRef.stage.no + '단계 · ' + curRef.item.title) : (sum.nextItem ? sum.nextItem.stage.no + '단계 · ' + sum.nextItem.item.title : '전체 마스터 완료!');
+    const nextHref = sum.nextItem ? sum.nextItem.ev.nextHref : '#train/day';
+    const nextKey = sum.nextItem ? sum.nextItem.item.k : '';
+
+    const bar = h('div', { id: 'cur-ribbon', class: 'cur-ribbon' + (curDone ? ' done' : ''), role: 'region', 'aria-label': '커리큘럼 진행 상태' }, [
+      h('div', { class: 'cur-rb-l' }, [
+        h('span', { class: 'cur-rb-badge' }, ['🎓 커리큘럼']),
+        h('b', { class: 'cur-rb-now' }, [label]),
+        curDone ? h('span', { class: 'cur-rb-ok' }, ['✓ 완료!']) : null,
+      ].filter(Boolean)),
+      h('div', { class: 'cur-rb-m' }, [
+        h('div', { class: 'cur-rb-bar' }, [h('i', { style: 'width:' + sum.pct + '%' })]),
+        h('span', { class: 'cur-rb-pct' }, [sum.pct + '% (' + sum.done + '/' + sum.total + ')']),
+      ]),
+      h('div', { class: 'cur-rb-r' }, [
+        curDone && sum.nextItem ? h('a', { class: 'btn small cur-rb-next', href: nextHref, onclick: () => start(nextKey) }, ['다음 미션 ▶']) : null,
+        h('a', { class: 'btn small ghost', href: '#curriculum' }, ['🎓 커리큘럼 홈']),
+        h('button', { type: 'button', class: 'cur-rb-x', title: '커리큘럼 모드 종료', 'aria-label': '커리큘럼 모드 종료', onclick: stop }, ['✕']),
+      ].filter(Boolean)),
+    ]);
+    if (old) old.replaceWith(bar);
+    else viewEl.parentNode.insertBefore(bar, viewEl);
+  }
+
   function view(rootEl) {
     const sum = summary();
     const hero = h('section', { class: 'cur-hero' }, [
@@ -175,13 +230,13 @@
           h('b', null, [sum.nextItem.item.title]),
           h('small', { class: 'muted' }, ['통과 기준: ' + sum.nextItem.item.goal + ' · 현재: ' + sum.nextItem.ev.status]),
         ]),
-        h('a', { class: 'btn big', href: sum.nextItem.ev.nextHref }, ['▶ 지금 바로 시작하기']),
+        h('a', { class: 'btn big', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, ['▶ 지금 바로 시작하기']),
       ]) : h('div', { class: 'cur-next done' }, [
         h('div', { class: 'cur-next-info' }, [
           h('span', { class: 'cur-next-l' }, ['🏆 전체 8단계 마스터 완료!']),
           h('b', null, ['모든 커리큘럼을 통과했습니다. 매일 하루 실전 3단계로 감각을 유지하세요.']),
         ]),
-        h('a', { class: 'btn big', href: '#train/day' }, ['▶ 하루 실전 3단계']),
+        h('a', { class: 'btn big', href: '#train/day', onclick: () => start('day:3') }, ['▶ 하루 실전 3단계']),
       ]),
     ]);
 
@@ -212,8 +267,8 @@
               ]),
             ]),
             h('div', { class: 'cur-it-acts' }, [
-              h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href }, [item.altHref ? (item.type === 'lessonMulti' ? item.ids[0] : '가이드') : (ev.done ? '복습' : '시작')]),
-              item.altHref ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref }, [item.altText || '실전']) : null,
+              h('a', { class: 'btn small' + (ev.done ? ' ghost' : ''), href: item.href, onclick: () => start(item.k) }, [item.altHref ? (item.type === 'lessonMulti' ? item.ids[0] : '가이드') : (ev.done ? '복습' : '시작')]),
+              item.altHref ? h('a', { class: 'btn small ' + (ev.done ? 'ghost' : 'alt'), href: item.altHref, onclick: () => start(item.k) }, [item.altText || '실전']) : null,
             ].filter(Boolean)),
           ]);
         })),
@@ -224,5 +279,5 @@
     MT.put(rootEl, hero, list);
   }
 
-  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, view: view };
+  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, renderRibbon: renderRibbon, view: view };
 })(typeof window !== 'undefined' ? window : globalThis);

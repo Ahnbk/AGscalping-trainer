@@ -46,6 +46,12 @@ module.exports = function (MT, ok) {
   const sAll = C.summary();
   ok(sAll.done === 32 && sAll.pct === 100 && !sAll.nextItem && /마스터/.test(sAll.rank), 'curriculum reaches 100% master rank', sAll.pct + '% ' + sAll.done);
 
+  // 커리큘럼 진행 모드 세션 활성/종료 검증
+  C.start('hts');
+  ok(C.isActive() === true && MT.store.get('curLastKey') === 'hts', 'curriculum session start sets active & lastKey');
+  C.stop();
+  ok(C.isActive() === false, 'curriculum session stop clears active');
+
   MT.store.get = oldGet;
   MT.store.set = oldSet;
 };

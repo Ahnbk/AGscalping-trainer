@@ -69,3 +69,27 @@ html[data-theme="dark"] .cur-st-no, html[data-theme="dark"] .cur-st-tag { backgr
 html[data-theme="dark"] .cur-item { background: #141c28; border-color: var(--line); }
 html[data-theme="dark"] .cur-item.target { background: #172336; border-color: var(--accent2); }
 html[data-theme="dark"] .cur-item.done { background: #122921; border-color: #1f513f; }
+
+/* 상단 커리큘럼 진행 리본 (커리큘럼 모드 진행 중 다른 탭/레슨/훈련으로 이동해도 상시 표시) */
+.cur-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; padding: 8px 16px; background: linear-gradient(90deg, #eff5ff, #f7faff); border-bottom: 1.5px solid #c7daf8; font-size: 14px; }
+.cur-ribbon.done { background: linear-gradient(90deg, #e8f8ef, #f3fcf7); border-bottom-color: #86efac; }
+.cur-rb-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; }
+.cur-rb-badge { flex: none; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--accent2, #2457c5); color: #fff; white-space: nowrap; }
+.cur-rb-now { font-size: 14px; font-weight: 800; color: var(--ink, #111827); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cur-rb-ok { flex: none; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--good, #11803f); color: #fff; }
+.cur-rb-m { display: flex; align-items: center; gap: 8px; flex: 0 1 200px; min-width: 140px; }
+.cur-rb-bar { flex: 1; height: 8px; border-radius: 999px; background: #dbe6f8; overflow: hidden; }
+.cur-rb-bar i { display: block; height: 100%; background: var(--accent2, #2457c5); border-radius: 999px; transition: width .3s ease; }
+.cur-ribbon.done .cur-rb-bar i { background: var(--good, #11803f); }
+.cur-rb-pct { font-size: 13px; font-weight: 800; color: var(--accent2, #2457c5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cur-rb-r { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.cur-rb-r .btn.small { min-height: 32px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+.cur-rb-next { background: var(--good, #11803f); border-color: var(--good, #11803f); }
+.cur-rb-x { width: 30px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--muted, #5b6573); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.cur-rb-x:hover { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+@media (max-width: 600px) { .cur-ribbon { padding: 8px 12px; } .cur-rb-m { flex: 1 1 100%; } .cur-rb-r { width: 100%; justify-content: flex-end; } }
+
+html[data-theme="dark"] .cur-ribbon { background: #142238; border-bottom-color: #2b4266; }
+html[data-theme="dark"] .cur-ribbon.done { background: #122921; border-bottom-color: #1f513f; }
+html[data-theme="dark"] .cur-rb-bar { background: #1f2937; }
+html[data-theme="dark"] .cur-rb-x { background: #1f2937; border-color: #334155; color: var(--ink2); }
