@@ -7,13 +7,13 @@
 
   const STAGES = [
     {
-      id: 'st1', no: 1, title: '환경 세팅 & 호가창 손동작', tag: '오주문 차단',
-      why: '기법보다 먼저 HTS 주문창과 호가 클릭을 손에 익혀야 실전에서 오주문·비율(%) 사고를 막습니다.',
+      id: 'st1', no: 1, title: '환경 세팅 & 호가창 손동작', tag: '화면 보며 익히기',
+      why: '글로만 외우지 않고 실제 호가창·차트·체결창에 위치 표시를 보며 직접 눌러 손에 익힙니다.',
       items: [
-        { k: 'l:L0', type: 'lesson', id: 'L0', title: '훈련 화면 읽는 법 (L0)', goal: '레슨 완료', href: '#learn/L0' },
-        { k: 'l:L5', type: 'lesson', id: 'L5', title: 'HTS 세팅 · 화면 배치 (L5)', goal: '레슨 완료', href: '#learn/L5' },
-        { k: 'hts', type: 'hts', title: 'HTS 호가주문창 둘러보기 / 과제', goal: '둘러보기 또는 과제 1회', href: '#train/hts', altHref: '#train/hts/practice', altText: '실전 과제' },
-        { k: 'pad', type: 'pad', min: 80, title: '호가창 클릭 주문 연습 (9가지 손동작)', goal: '실전 80점 이상', href: '#train/pad', altHref: '#train/pad/practice', altText: '실전 연습' },
+        { k: 'hts', type: 'hts', title: 'HTS 호가주문창 둘러보기 (실제 창 위치 표시 가이드)', goal: '둘러보기 4단계+ 또는 과제 1회', href: '#train/hts', altHref: '#train/hts/practice', altText: '실전 과제' },
+        { k: 'pad', type: 'pad', min: 80, title: '호가창 클릭 주문 연습 (9가지 손동작 실습)', goal: '실전 80점 이상', href: '#train/pad', altHref: '#train/pad/practice', altText: '실전 연습' },
+        { k: 'l:L0', type: 'lesson', id: 'L0', title: '훈련 화면 읽는 법 정리 (1등주·2등주·프로그램 · L0)', goal: '레슨 완료', href: '#learn/L0', altHref: '#train/pair/guide', altText: '호가창 가이드' },
+        { k: 'l:L5', type: 'lesson', id: 'L5', title: 'HTS 세팅 · 듀얼 모니터 배치 (L5)', goal: '레슨 완료', href: '#learn/L5', altHref: '#h/home', altText: 'HTS 배치 실습' },
       ],
     },
     {

@@ -27,7 +27,7 @@ module.exports = function (MT, ok) {
   MT.store.set = (k, v) => { mem[k] = JSON.stringify(v); };
 
   const s0 = C.summary();
-  ok(s0.done === 0 && s0.pct === 0 && s0.nextItem && s0.nextItem.item.k === 'l:L0', 'curriculum starts at 0% with L0', s0.pct);
+  ok(s0.done === 0 && s0.pct === 0 && s0.nextItem && s0.nextItem.item.k === 'hts', 'curriculum starts at 0% with interactive HTS tour', s0.pct + ' ' + (s0.nextItem && s0.nextItem.item.k));
 
   // 1단계 4개 미션 모두 완료 시 2단계로 자동 이동
   MT.store.set('lessons', { L0: true, L5: true });
