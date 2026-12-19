@@ -213,13 +213,24 @@
         h('span', { class: 'cur-rb-pct' }, [sum.pct + '% (' + sum.done + '/' + sum.total + ')']),
       ]),
       h('div', { class: 'cur-rb-r' }, [
-        curDone && sum.nextItem ? h('a', { class: 'btn small cur-rb-next', href: nextHref, onclick: () => start(nextKey) }, ['다음 미션 ▶']) : null,
+        curDone && sum.nextItem ? h('a', { class: 'btn small cur-rb-next', href: nextHref, onclick: (e) => { e.preventDefault(); goTo(nextHref, nextKey); } }, ['다음 미션 ▶']) : null,
         h('a', { class: 'btn small ghost', href: '#curriculum' }, ['🎓 커리큘럼 홈']),
         h('button', { type: 'button', class: 'cur-rb-x', title: '커리큘럼 모드 종료', 'aria-label': '커리큘럼 모드 종료', onclick: stop }, ['✕']),
       ].filter(Boolean)),
     ]);
     if (old) old.replaceWith(bar);
     else viewEl.parentNode.insertBefore(bar, viewEl);
+  }
+
+  function goTo(href, key) {
+    if (key) start(key);
+    if (typeof location !== 'undefined' && location.hash === href) {
+      if (MT.routeAgain) MT.routeAgain();
+      else if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return false;
+    }
+    if (typeof location !== 'undefined') location.hash = href;
+    return false;
   }
 
   // 레슨·훈련·실전 완료 화면에 자동 삽입되는 커리큘럼 연속 진행 카드
@@ -232,6 +243,8 @@
     const curDone = !!(curEv && curEv.done);
 
     if (curDone && sum.nextItem) {
+      const nh = sum.nextItem.ev.nextHref;
+      const nk = sum.nextItem.item.k;
       return h('div', { class: 'cur-end-card done' }, [
         h('div', { class: 'cur-end-t' }, [
           h('span', { class: 'cur-rb-ok' }, ['✓ 미션 통과']),
@@ -239,7 +252,7 @@
         ]),
         h('p', { class: 'muted small' }, ['다음 커리큘럼: ' + sum.nextItem.stage.no + '단계 · ' + sum.nextItem.item.title + ' (' + sum.nextItem.item.goal + ')']),
         h('div', { class: 'c-btns' }, [
-          h('a', { class: 'btn big cur-rb-next', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, ['▶ 다음 커리큘럼으로 바로 가기']),
+          h('a', { class: 'btn big cur-rb-next', href: nh, onclick: (e) => { e.preventDefault(); goTo(nh, nk); } }, ['▶ 다음 커리큘럼으로 바로 가기']),
           h('a', { class: 'btn ghost', href: '#curriculum' }, ['🎓 커리큘럼 전체 보기']),
         ]),
       ]);
@@ -251,8 +264,9 @@
       ]);
     }
     if (curRef && !curDone) {
-      const goHref = curEv.nextHref || curRef.item.altHref || curRef.item.href;
       const isMulti = curRef.item.type === 'lessonMulti';
+      // 가이드만 마쳤거나 실전 미통과 시: lessonMulti는 남은 레슨으로, 그 외 altHref가 있으면 반드시 실전 평가(altHref)로!
+      const goHref = isMulti ? curEv.nextHref : (curRef.item.altHref || curEv.nextHref || curRef.item.href);
       const btnText = isMulti ? '▶ 이어서 남은 레슨으로' : (curRef.item.altHref ? '▶ 바로 실전 평가 도전 (' + curRef.item.goal + ')' : '▶ 미션 다시 도전');
       return h('div', { class: 'cur-end-card' }, [
         h('div', { class: 'cur-end-t' }, [
@@ -260,7 +274,7 @@
           h('b', null, [isMulti ? '남은 레슨까지 마치면 다음 단계로 넘어갑니다' : '실전 통과 기준(' + curRef.item.goal + ')을 채우면 다음 단계로 넘어갑니다']),
         ]),
         h('div', { class: 'c-btns' }, [
-          h('a', { class: 'btn big', href: goHref, onclick: () => start(curRef.item.k) }, [btnText]),
+          h('a', { class: 'btn big', href: goHref, onclick: (e) => { e.preventDefault(); goTo(goHref, curRef.item.k); } }, [btnText]),
           h('a', { class: 'btn ghost', href: '#curriculum' }, ['🎓 커리큘럼 홈']),
         ]),
       ]);
