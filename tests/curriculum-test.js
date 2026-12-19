@@ -1,7 +1,7 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 자동 검증 테스트 (5개 전 과정 · 10단계 40미션) */
 module.exports = function (MT, ok) {
   const C = MT.curriculum;
-  ok(!!C && Array.isArray(C.STAGES) && C.STAGES.length === 10, 'curriculum has 10 stages');
+  ok(!!C && Array.isArray(C.STAGES) && C.STAGES.length === 9, 'curriculum has 9 stages');
   const keys = new Set();
   const lessonIds = new Set((MT.lessons || []).map((l) => l.id));
   const sceneIdsOf = (cid) => new Set(((MT.courses && MT.courses[cid] && MT.courses[cid].scenes) || []).map((s) => s.id));
@@ -22,7 +22,7 @@ module.exports = function (MT, ok) {
       }
     });
   });
-  ok(totalItems === 40, 'curriculum total 40 missions', totalItems);
+  ok(totalItems === 36, 'curriculum total 36 missions', totalItems);
 
   // 진도율 자동 계산 & 다음 미션 전이 검증 (메모리 모의 저장소)
   const oldGet = MT.store.get, oldSet = MT.store.set;
@@ -47,11 +47,10 @@ module.exports = function (MT, ok) {
   MT.store.set('lessons', allL);
   MT.store.set('c-scene', ['c-sort', 'c-money', 'c-check', 'c-day', 'c-news'].map((id) => ({ id: id, score: 90 })));
   MT.store.set('t-scene', ['t-regime', 't-leader', 't-zone', 't-exit'].map((id) => ({ id: id, score: 88 })));
-  MT.store.set('b-scene', ['b-regime', 'b-pick', 'b-buy', 'b-hold'].map((id) => ({ id: id, score: 86 })));
   MT.store.set('results', ['judge', 'strike', 'tempt', 'pair', 'breakout', 'rebreak', 'sangtta', 'openbet', 'jongga', 'vi', 'leader', 'nakju'].map((id) => ({ id: id, score: 85 })));
   MT.store.set('day-run', { level: 3, days: [{ lv: 1, parts: { sum: 80 } }, { lv: 2, parts: { sum: 78 } }, { lv: 3, parts: { sum: 82 } }] });
   const sAll = C.summary();
-  ok(sAll.done === 40 && sAll.pct === 100 && !sAll.nextItem && /마스터/.test(sAll.rank), 'curriculum reaches 100% master rank across all 5 courses', sAll.pct + '% ' + sAll.done);
+  ok(sAll.done === 36 && sAll.pct === 100 && !sAll.nextItem && /마스터/.test(sAll.rank), 'curriculum reaches 100% master rank across all 4 courses', sAll.pct + '% ' + sAll.done);
 
   // 커리큘럼 진행 모드 세션 활성/종료 검증
   C.start('hts');

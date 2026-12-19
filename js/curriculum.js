@@ -1,6 +1,6 @@
 /* 전 과정 통합 마스터 커리큘럼 진행 모드 (#curriculum):
-   🖥 HTS 세팅 · 🧭 공통 과정 · ⚡ 스캘핑 단타 · 📈 대형주 추세 · ⚓ BK 매매 5개 전 과정을 과정 구분 없이
-   가장 합리적·교육적 학습 순서(10단계 40미션)로 통합해 실시간 진도율을 자동 관리한다. */
+   🖥 HTS 세팅 · 🧭 공통 과정 · ⚡ 스캘핑 단타 · 📈 대형주 추세 4개 전 과정을 과정 구분 없이
+   가장 합리적·교육적 학습 순서(9단계 36미션)로 통합해 실시간 진도율을 자동 관리한다. */
 (function (root) {
   const MT = root.MT;
   const h = (...a) => MT.h(...a);
@@ -87,17 +87,7 @@
       ],
     },
     {
-      id: 'st9', no: 9, title: 'BK 바닥권 재무·수급 스윙 — 후보 · 막판 음봉 · 보유', tag: '⚓ BK 매매',
-      why: '스캘핑·추세가 쉬는 혼조/박스권에서도 작동하는 바닥권 재무·낙폭·수급 기반 중기 스윙 무기를 더합니다.',
-      items: [
-        { k: 'sc:b-regime', type: 'scene', course: 'b', id: 'b-regime', min: 80, title: '[BK 매매] 오늘 장 · 업종 필터 · 보유 점검', goal: '실전 80점 이상', href: '#b/train/scene/b-regime', altHref: '#b/train/scene/b-regime/practice', altText: '실전 평가' },
-        { k: 'sc:b-pick', type: 'scene', course: 'b', id: 'b-pick', min: 80, title: '[BK 매매] BK 후보 고르기 (재무 · 낙폭 · 수급)', goal: '실전 80점 이상', href: '#b/train/scene/b-pick', altHref: '#b/train/scene/b-pick/practice', altText: '실전 평가' },
-        { k: 'sc:b-buy', type: 'scene', course: 'b', id: 'b-buy', min: 80, title: '[BK 매매] 오늘 살까 — 막판 음봉 판정', goal: '실전 80점 이상', href: '#b/train/scene/b-buy', altHref: '#b/train/scene/b-buy/practice', altText: '실전 평가' },
-        { k: 'sc:b-hold', type: 'scene', course: 'b', id: 'b-hold', min: 80, title: '[BK 매매] 보유 관리 — 익절 · 손절 · 함정', goal: '실전 80점 이상', href: '#b/train/scene/b-hold', altHref: '#b/train/scene/b-hold/practice', altText: '실전 평가' },
-      ],
-    },
-    {
-      id: 'st10', no: 10, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
+      id: 'st9', no: 9, title: '최종 졸업 — 하루 실전 풀코스 (1·2·3단계)', tag: '🏆 전 과정 통합',
       why: '전날 DB → 08:30 장세 → 09:05 풍향계 → 골든타임(기법 미표기) → 종가 → O/X 복기까지 하루 전체를 완주합니다.',
       items: [
         { k: 'l:L16', type: 'lesson', id: 'L16', title: '[스캘핑] 절대 금지 10계명 & 체크리스트 (L16)', goal: '레슨 완료', href: '#learn/L16' },
@@ -234,7 +224,7 @@
         h('div', null, [
           h('span', { class: 'cur-rank' }, [sum.rank]),
           h('h1', null, ['마스터 커리큘럼']),
-          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 · ⚓ BK 5개 전 과정을 과정 구분 없이 최적의 학습 순서로 한 번에 마스터합니다.']),
+          h('p', { class: 'muted' }, ['🖥 HTS 세팅 · 🧭 공통 · ⚡ 스캘핑 · 📈 대형주 추세 전 과정을 과정 구분 없이 최적의 학습 순서로 한 번에 마스터합니다.']),
         ]),
         h('div', { class: 'cur-pct-box' }, [
           h('b', { class: 'cur-pct' }, [sum.pct + '%']),
@@ -263,7 +253,7 @@
     const list = h('div', { class: 'cur-stages' }, sum.stages.map((s) => {
       const isNow = sum.currentStage === s.stage.id;
       const cls = 'cur-stage' + (s.complete ? ' complete' : isNow ? ' now' : '');
-      const det = h('details', { class: cls, open: isNow || (!sum.currentStage && s.stage.no === 10) }, [
+      const det = h('details', { class: cls, open: isNow || (!sum.currentStage && s.stage.no === 9) }, [
         h('summary', { class: 'cur-st-h' }, [
           h('span', { class: 'cur-st-no' }, [s.complete ? '✓' : String(s.stage.no)]),
           h('div', { class: 'cur-st-t' }, [
