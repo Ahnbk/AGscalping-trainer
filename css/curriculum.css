@@ -16,6 +16,8 @@
 .cur-next.done .cur-next-l { color: var(--good, #11803f); }
 .cur-next-info b { font-size: 18px; color: var(--ink, #111827); }
 .cur-next .btn.big { min-height: 48px; padding: 0 22px; font-size: 16px; white-space: nowrap; }
+.cur-next-acts { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.cur-reset { min-height: 34px; font-size: 13px; }
 
 .cur-stages { display: grid; gap: 12px; }
 .cur-stage { background: var(--card, #fff); border: 1.5px solid #dce3ee; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(15,23,42,.04); }

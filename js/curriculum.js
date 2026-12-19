@@ -172,6 +172,11 @@
     const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
     if (old) old.remove();
   }
+  function reset() {
+    ['lessons', 'lessonAt', 'results', 'c-scene', 't-scene', 'h-scene', 'pad', 'hts', 'htsTour', 'day-run', 'curLastKey', 'curActive'].forEach((k) => MT.store.remove(k));
+    const old = typeof document !== 'undefined' && document.getElementById('cur-ribbon');
+    if (old) old.remove();
+  }
   function findItem(k) {
     for (const st of STAGES) {
       const it = st.items.find((x) => x.k === k);
@@ -282,17 +287,31 @@
       ]),
       sum.nextItem ? h('div', { class: 'cur-next' }, [
         h('div', { class: 'cur-next-info' }, [
-          h('span', { class: 'cur-next-l' }, ['지금 할 차례 · ' + sum.nextItem.stage.no + '단계 ' + sum.nextItem.stage.title]),
+          h('span', { class: 'cur-next-l' }, [(sum.done > 0 ? '멈춘 지점 이어하기 · ' : '지금 시작할 차례 · ') + sum.nextItem.stage.no + '단계 ' + sum.nextItem.stage.title]),
           h('b', null, [sum.nextItem.item.title]),
           h('small', { class: 'muted' }, ['통과 기준: ' + sum.nextItem.item.goal + ' · 현재: ' + sum.nextItem.ev.status]),
         ]),
-        h('a', { class: 'btn big', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, ['▶ 지금 바로 시작하기']),
+        h('div', { class: 'cur-next-acts' }, [
+          h('a', { class: 'btn big', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, [sum.done > 0 ? '▶ 멈춘 지점부터 이어하기' : '▶ 1단계부터 시작하기']),
+          sum.done > 0 ? h('button', { type: 'button', class: 'btn small ghost cur-reset', onclick: (e) => {
+            const b = e.currentTarget;
+            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 0%로 초기화'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
+            reset(); view(rootEl);
+          } }, ['↺ 처음부터 다시']) : null,
+        ].filter(Boolean)),
       ]) : h('div', { class: 'cur-next done' }, [
         h('div', { class: 'cur-next-info' }, [
-          h('span', { class: 'cur-next-l' }, ['🏆 전체 8단계 마스터 완료!']),
-          h('b', null, ['모든 커리큘럼을 통과했습니다. 매일 하루 실전 3단계로 감각을 유지하세요.']),
+          h('span', { class: 'cur-next-l' }, ['🏆 전체 9단계 마스터 완료!']),
+          h('b', null, ['모든 커리큘럼을 통과했습니다. 매일 하루 실전 3단계로 감각을 유지하거나 처음부터 다시 복습하세요.']),
         ]),
-        h('a', { class: 'btn big', href: '#train/day', onclick: () => start('day:3') }, ['▶ 하루 실전 3단계']),
+        h('div', { class: 'cur-next-acts' }, [
+          h('a', { class: 'btn big', href: '#train/day', onclick: () => start('day:3') }, ['▶ 하루 실전 3단계']),
+          h('button', { type: 'button', class: 'btn small ghost cur-reset', onclick: (e) => {
+            const b = e.currentTarget;
+            if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '한 번 더 누르면 0%로 초기화'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '↺ 처음부터 다시'; } }, 5000); return; }
+            reset(); view(rootEl);
+          } }, ['↺ 처음부터 다시']),
+        ]),
       ]),
     ]);
 
@@ -335,5 +354,5 @@
     MT.put(rootEl, hero, list);
   }
 
-  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
+  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, reset: reset, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
 })(typeof window !== 'undefined' ? window : globalThis);

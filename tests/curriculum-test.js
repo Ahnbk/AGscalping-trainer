@@ -52,11 +52,17 @@ module.exports = function (MT, ok) {
   const sAll = C.summary();
   ok(sAll.done === 36 && sAll.pct === 100 && !sAll.nextItem && /마스터/.test(sAll.rank), 'curriculum reaches 100% master rank across all 4 courses', sAll.pct + '% ' + sAll.done);
 
-  // 커리큘럼 진행 모드 세션 활성/종료 검증
+  // 커리큘럼 진행 모드 세션 활성/종료 및 처음부터 초기화(reset) 검증
   C.start('hts');
   ok(C.isActive() === true && MT.store.get('curLastKey') === 'hts', 'curriculum session start sets active & lastKey');
   C.stop();
   ok(C.isActive() === false, 'curriculum session stop clears active');
+  const oldRem = MT.store.remove;
+  MT.store.remove = (k) => { delete mem[k]; };
+  C.reset();
+  const sReset = C.summary();
+  ok(sReset.done === 0 && sReset.pct === 0 && !C.isActive(), 'curriculum reset returns to 0%', sReset.pct);
+  MT.store.remove = oldRem;
 
   MT.store.get = oldGet;
   MT.store.set = oldSet;
