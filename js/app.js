@@ -30,9 +30,12 @@
     const recent = res.slice(-20);
     const avg = recent.length ? Math.round(recent.reduce((a, b) => a + b.score, 0) / recent.length) : null;
     const next = MT.lessonResume(MT.courses.s);
-    const nextBtn = [next ? h('a', { class: 'btn big', href: next.href }, [next.text])
-        : h('a', { class: 'btn big', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
-      h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])];
+    const cur = MT.curriculum ? MT.curriculum.summary() : null;
+    const nextBtn = [
+      cur ? h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 마스터 커리큘럼 (' + cur.pct + '% · ' + cur.done + '/' + cur.total + ') ' + (cur.nextItem ? '— 다음: ' + cur.nextItem.item.title : '— 완료!') + ' →']) : null,
+      next ? h('a', { class: 'btn big ghost', href: next.href }, [next.text])
+        : h('a', { class: 'btn big ghost', href: '#train' }, ['모든 레슨 완료! 실전 연습 모드로 훈련 →']),
+      h('a', { class: 'btn big ghost', href: '#c/road' }, ['🧭 기본기 로드맵 (세 과정 문제를 시황부터 결정 순서로) →'])].filter(Boolean);
     MT.put(view, 
       h('h1', null, ['오늘의 학습']),
       h('div', { class: 'kpis' }, [
@@ -248,7 +251,8 @@
       window.scrollTo(0, 0); return;
     }
     if (top === 'cases') document.querySelector('[data-nav=learn]').classList.add('on');
-    if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
+    if (top === 'curriculum' && MT.curriculum) MT.curriculum.view(view);
+    else if (top === 'learn') { if (parts[1]) MT.lessonView(view, parts[1]); else MT.lessonList(view); }
     else if (top === 'train' && parts[1] === 'scene' && MT.sceneView) cleanup = MT.sceneView(view, parts[2], parts[3] === 'practice' ? 'practice' : 'guide');
     else if (top === 'train' && parts[1] === 'day' && MT.dayView) cleanup = MT.dayView(view);
     else if (top === 'train' && parts[1] === 'game' && MT.pairGameView) cleanup = MT.pairGameView(view, parts.slice(3));
@@ -270,7 +274,7 @@
     if (document.body.dataset.course === C.id) return; // 과정이 그대로면 다시 칠하지 않음
     MT.store.set('course', C.id);
     document.body.dataset.course = C.id;
-    document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', C.base + a.dataset.nav); });
+    document.querySelectorAll('[data-nav]').forEach((a) => { a.setAttribute('href', a.dataset.nav === 'curriculum' ? '#curriculum' : C.base + a.dataset.nav); });
     document.querySelectorAll('[data-course]').forEach((a) => { const on = a.dataset.course === C.id; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     const b = document.querySelector('.brand'); if (b) b.firstChild.textContent = C.brand;
     const on = document.querySelector('.course-bar a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 좁은 화면: 고른 과정이 보이게
