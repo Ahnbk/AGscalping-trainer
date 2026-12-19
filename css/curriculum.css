@@ -93,3 +93,12 @@ html[data-theme="dark"] .cur-ribbon { background: #142238; border-bottom-color: 
 html[data-theme="dark"] .cur-ribbon.done { background: #122921; border-bottom-color: #1f513f; }
 html[data-theme="dark"] .cur-rb-bar { background: #1f2937; }
 html[data-theme="dark"] .cur-rb-x { background: #1f2937; border-color: #334155; color: var(--ink2); }
+
+/* 각 레슨·훈련 완료 화면에 자동 표시되는 커리큘럼 다음 단계 유도 카드 */
+.cur-end-card { margin: 14px 0; padding: 16px 18px; border-radius: 14px; background: #f4f8ff; border: 2px solid var(--accent2, #2457c5); box-shadow: 0 4px 14px rgba(36,87,197,.1); text-align: left; }
+.cur-end-card.done { background: #ecf9f1; border-color: var(--good, #11803f); box-shadow: 0 4px 14px rgba(17,128,63,.12); }
+.cur-end-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.cur-end-t b { font-size: 16px; color: var(--ink, #111827); }
+.cur-end-card .c-btns { margin-top: 10px; }
+html[data-theme="dark"] .cur-end-card { background: #142238; border-color: var(--accent2); }
+html[data-theme="dark"] .cur-end-card.done { background: #122921; border-color: var(--good); }

@@ -572,6 +572,7 @@
         h('div', { class: 'r-var' }, ['이번 상황: ', h('b', null, [built.variantName]), ' · ', mode === 'guide' ? '가이드 모드' : '실전 연습 모드']),
         sim.pos.cost ? h('div', { class: 'r-pnl ' + (pl.pct >= 0 ? 'up' : 'dn') }, ['가상 손익 ' + MT.arrow(pl.pct) + MT.fmtPct(pl.pct) + ' (세금·수수료 0.22% 뺌)']) : null,
         left ? h('p', { class: 'muted small' }, ['체결되지 않고 끝난 주문 ' + left + '건 — 점수와는 상관없지만, 실전에서는 나가기 전에 미체결을 모두 거둡니다.']) : null,
+        MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
         mode === 'guide' ? h('div', { class: 'r-next' }, [
           h('b', null, ['이제 가이드 없이 직접 해 보십시오']),
           h('p', null, ['방금과 똑같은 시세가 흐릅니다. 멈춤·설명 없이 스스로 신호를 보고 누릅니다.']),

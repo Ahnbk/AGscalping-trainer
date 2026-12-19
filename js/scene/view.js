@@ -99,8 +99,9 @@
       qbox.replaceChildren(h('div', { class: 'card sc-end' }, [
         h('h2', null, [mode === 'practice' ? score + '점' : '가이드 끝']),
         h('p', null, [qs.length + '문제 중 ' + right + '문제를 한 번에 맞혔습니다.' + (mode === 'practice' && slow ? ' 문제당 평균 ' + Math.round(spent / qs.length) + '초 (25초 넘은 만큼 감점).' : '')]),
+        MT.curriculum && MT.curriculum.nextCard ? MT.curriculum.nextCard() : null,
         h('div', { class: 'c-btns' }, [h('button', { type: 'button', class: 'btn', onclick: () => go(T + '/scene/' + id + '/practice') }, ['실전 연습 (새 문제)']), h('button', { type: 'button', class: 'btn ghost', onclick: () => go(T + '/scene/' + id) }, ['가이드 다시']), h('a', { class: 'btn ghost', href: T }, ['훈련 목록'])]),
-      ]));
+      ].filter(Boolean)));
     }
     const onResize = () => { if (qs[i] && (mode === 'guide' || qbox.querySelector('.sc-opts[data-done]'))) showMarks(qs[i]); };
     window.addEventListener('resize', onResize);

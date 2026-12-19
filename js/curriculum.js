@@ -217,6 +217,52 @@
     else viewEl.parentNode.insertBefore(bar, viewEl);
   }
 
+  // 레슨·훈련·실전 완료 화면에 자동 삽입되는 커리큘럼 연속 진행 카드
+  function nextCard() {
+    if (!isActive()) return null;
+    const sum = summary();
+    const lastKey = MT.store.get('curLastKey', '');
+    const curRef = findItem(lastKey);
+    const curEv = curRef ? evalItem(curRef.item) : null;
+    const curDone = !!(curEv && curEv.done);
+
+    if (curDone && sum.nextItem) {
+      return h('div', { class: 'cur-end-card done' }, [
+        h('div', { class: 'cur-end-t' }, [
+          h('span', { class: 'cur-rb-ok' }, ['✓ 미션 통과']),
+          h('b', null, [curRef.stage.no + '단계 · ' + curRef.item.title + ' 완료! (전체 ' + sum.pct + '%)']),
+        ]),
+        h('p', { class: 'muted small' }, ['다음 커리큘럼: ' + sum.nextItem.stage.no + '단계 · ' + sum.nextItem.item.title + ' (' + sum.nextItem.item.goal + ')']),
+        h('div', { class: 'c-btns' }, [
+          h('a', { class: 'btn big cur-rb-next', href: sum.nextItem.ev.nextHref, onclick: () => start(sum.nextItem.item.k) }, ['▶ 다음 커리큘럼으로 바로 가기']),
+          h('a', { class: 'btn ghost', href: '#curriculum' }, ['🎓 커리큘럼 전체 보기']),
+        ]),
+      ]);
+    }
+    if (curDone && !sum.nextItem) {
+      return h('div', { class: 'cur-end-card done' }, [
+        h('div', { class: 'cur-end-t' }, [h('span', { class: 'cur-rb-ok' }, ['🏆 100% 마스터']), h('b', null, ['전 과정 9단계 36미션을 모두 졸업했습니다!'])]),
+        h('div', { class: 'c-btns' }, [h('a', { class: 'btn big', href: '#curriculum' }, ['🎓 커리큘럼 졸업장 보기'])]),
+      ]);
+    }
+    if (curRef && !curDone) {
+      const goHref = curEv.nextHref || curRef.item.altHref || curRef.item.href;
+      const isMulti = curRef.item.type === 'lessonMulti';
+      const btnText = isMulti ? '▶ 이어서 남은 레슨으로' : (curRef.item.altHref ? '▶ 바로 실전 평가 도전 (' + curRef.item.goal + ')' : '▶ 미션 다시 도전');
+      return h('div', { class: 'cur-end-card' }, [
+        h('div', { class: 'cur-end-t' }, [
+          h('span', { class: 'cur-rb-badge' }, ['🎓 커리큘럼 진행 중']),
+          h('b', null, [isMulti ? '남은 레슨까지 마치면 다음 단계로 넘어갑니다' : '실전 통과 기준(' + curRef.item.goal + ')을 채우면 다음 단계로 넘어갑니다']),
+        ]),
+        h('div', { class: 'c-btns' }, [
+          h('a', { class: 'btn big', href: goHref, onclick: () => start(curRef.item.k) }, [btnText]),
+          h('a', { class: 'btn ghost', href: '#curriculum' }, ['🎓 커리큘럼 홈']),
+        ]),
+      ]);
+    }
+    return null;
+  }
+
   function view(rootEl) {
     const sum = summary();
     const hero = h('section', { class: 'cur-hero' }, [
@@ -289,5 +335,5 @@
     MT.put(rootEl, hero, list);
   }
 
-  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, renderRibbon: renderRibbon, view: view };
+  MT.curriculum = { STAGES: STAGES, evalItem: evalItem, summary: summary, isActive: isActive, start: start, stop: stop, renderRibbon: renderRibbon, nextCard: nextCard, view: view };
 })(typeof window !== 'undefined' ? window : globalThis);
